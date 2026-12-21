@@ -1,0 +1,145 @@
+<!-- DRAFT COPY - rewrite in your own words before submitting -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive explorable about Wi-Fi signal in an apartment.">
+    <title>The Dead Corner - Why Your Wi-Fi Dies in One Room</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header class="hero">
+        <p class="eyebrow">An interactive explorable</p>
+        <h1>The Dead Corner</h1>
+        <p class="lede">Why does the internet cut out in one specific spot? Let's find out.</p>
+        <ol class="progress">
+            <li>Guess</li>
+            <li>Drag</li>
+            <li>Walls</li>
+            <li>Neighbor</li>
+            <li>Challenge</li>
+        </ol>
+    </header>
+
+    <main class="layout" id="main">
+        <section class="stage-panel">
+            <section id="stage-1" class="stage">
+                <p class="chapter">01</p>
+                <h2>Where is the signal weak?</h2>
+                <p>Look at the map on the right. Pick a spot to start.</p>
+                <div class="btn-row">
+                    <button class="guess-btn" data-guess="corner">In the corner by the door</button>
+                    <button class="guess-btn" data-guess="center">In the center hall</button>
+                    <button class="guess-btn" data-guess="tv">Next to the TV</button>
+                </div>
+                <p id="guess-result" class="result" aria-live="polite">Pick one - the map stays hidden until you guess.</p>
+            </section>
+
+            <section id="stage-2" class="stage">
+                <p class="chapter">02</p>
+                <h2>Move the router</h2>
+                <p>Drag the router on the map or use the sliders.</p>
+                <div class="control-group">
+                    <label for="router-x">X Position</label>
+                    <input type="range" id="router-x" min="0" max="100" value="8">
+                </div>
+                <div class="control-group">
+                    <label for="router-y">Y Position</label>
+                    <input type="range" id="router-y" min="0" max="100" value="12">
+                </div>
+                <p id="drag-result" class="result" aria-live="polite"></p>
+            </section>
+
+            <section id="stage-3" class="stage">
+                <p class="chapter">03</p>
+                <h2>Walls and Frequency</h2>
+                <p>Thicker walls block signals. Higher frequency goes through less.</p>
+                <div class="btn-row">
+                    <button class="material-btn" data-material="drywall">Drywall</button>
+                    <button class="material-btn" data-material="brick">Brick</button>
+                    <button class="material-btn" data-material="concrete">Concrete</button>
+                </div>
+                <div class="btn-row">
+                    <button class="freq-btn" data-freq="2.4">2.4 GHz</button>
+                    <button class="freq-btn" data-freq="5">5 GHz</button>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">Speed</span>
+                    <div class="bar"><div id="bar-speed"></div></div>
+                    <span class="bar-label">Reach</span>
+                    <div class="bar"><div id="bar-reach"></div></div>
+                </div>
+                <p id="walls-result" class="result" aria-live="polite"></p>
+            </section>
+
+            <section id="stage-4" class="stage">
+                <p class="chapter">04</p>
+                <h2>The Neighbor</h2>
+                <p>Is someone else using the same channel?</p>
+                <label>
+                    <input type="checkbox" id="neighbor-on"> Neighbor's router is on (channel 6)
+                </label>
+                <div class="control-group">
+                    <label for="channel">Your Channel: <output id="channel-out">6</output></label>
+                    <input type="range" id="channel" min="1" max="11" step="1" value="6">
+                </div>
+                <p id="channel-result" class="result" aria-live="polite"></p>
+            </section>
+
+            <section id="stage-5" class="stage">
+                <p class="chapter">05</p>
+                <h2>The Challenge</h2>
+                <p>Test your knowledge.</p>
+                <div class="btn-row">
+                    <button class="scenario-btn" data-scenario="1">Small flat, concrete wall</button>
+                    <button class="scenario-btn" data-scenario="2">Long flat, neighbor on channel 6</button>
+                    <button class="scenario-btn" data-scenario="3">Open plan, thick walls</button>
+                </div>
+                <p id="challenge-result" class="result" aria-live="polite"></p>
+                <p id="score"></p>
+
+                <section id="stage-quiz" class="stage">
+                    <h2>Final Quiz</h2>
+                    <p>Your bedroom is a dead corner. What is the best first move?</p>
+                    <div class="btn-row">
+                        <button class="quiz-btn" data-quiz="a">Buy a stronger router</button>
+                        <button class="quiz-btn" data-quiz="b">Move router toward center and off the floor</button>
+                        <button class="quiz-btn" data-quiz="c">Switch everything to 5 GHz</button>
+                    </div>
+                    <p id="quiz-result" class="result" aria-live="polite"></p>
+                    <p class="takeaway">Takeaway: Placement matters more than raw power.</p>
+                </section>
+            </section>
+        </section>
+
+        <aside class="map-panel">
+            <div id="map-wrap" class="locked">
+                <canvas id="plan" width="1120" height="720" aria-label="Wi-Fi signal heatmap of an apartment layout"></canvas>
+            </div>
+            <div class="legend">
+                <span class="legend-item"><i class="swatch sw-strong"></i> Strong</span>
+                <span class="legend-item"><i class="swatch sw-good"></i> Good</span>
+                <span class="legend-item"><i class="swatch sw-weak"></i> Weak</span>
+                <span class="legend-item"><i class="swatch sw-dead"></i> Dead</span>
+            </div>
+            <div class="readouts">
+                <div class="readout"><span class="readout-label">Good coverage</span> <strong id="coverage">0%</strong></div>
+                <div class="readout"><span class="readout-label">Usable</span> <strong id="usable">0%</strong></div>
+                <div class="readout"><span class="readout-label">Dead corners</span> <strong id="dead">0%</strong></div>
+                <div class="readout"><span class="readout-label">Quality score</span> <strong id="quality">0</strong></div>
+            </div>
+            <p id="live" class="sr-only" aria-live="polite"></p>
+            <p class="map-note small">Simplified model note: wavelength scaled up so dead spots are visible; real walls vary.</p>
+        </aside>
+    </main>
+
+    <footer>
+        <p>DRAFT COPY - rewrite in your own words before submitting</p>
+    </footer>
+
+    <script src="app.js" defer></script>
+</body>
+</html>
